@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#2d7a4f">
+  <title>Open Gardens</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/icon.svg">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet-src.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+
+  <div class="app-layout">
+
+    <!-- Offline banner -->
+    <div id="offline-banner" class="offline-banner">
+      ⚡ Offline mode — showing cached data
+    </div>
+
+    <!-- App Header -->
+    <header class="app-header" id="app-header">
+      <div>
+        <div class="app-header-title" id="app-header-title-text">Open Gardens</div>
+        <div class="app-header-sub" id="app-event-date"></div>
+      </div>
+      <div style="font-size:1.25rem;font-weight:700" id="app-event-name-badge"></div>
+    </header>
+
+    <!-- Content area -->
+    <div class="app-content" id="app-content">
+
+      <!-- Loading -->
+      <div id="app-loading" class="loading">
+        <div class="spinner"></div>
+        Loading event…
+      </div>
+
+      <!-- Error -->
+      <div id="app-error" style="display:none;padding:2rem 1.5rem;text-align:center">
+        <div style="font-size:3rem;margin-bottom:1rem">😕</div>
+        <h2 style="margin-bottom:0.5rem">Event not found</h2>
+        <p id="app-error-msg" style="color:var(--text-light);margin-bottom:1.5rem"></p>
+        <button class="btn btn-secondary" onclick="window.location.reload()">Try Again</button>
+      </div>
+
+      <!-- Welcome / splash -->
+      <section id="section-welcome" class="app-section"></section>
+
+      <!-- Map -->
+      <section id="section-map" class="app-section">
+        <div id="app-map" class="app-map-full"></div>
+        <button id="locate-btn" title="My location" style="
+          position:absolute;
+          bottom:80px;
+          right:12px;
+          z-index:500;
+          background:white;
+          border:2px solid var(--border);
+          border-radius:8px;
+          width:40px;height:40px;
+          font-size:1.2rem;
+          cursor:pointer;
+          box-shadow:var(--shadow);
+          display:flex;align-items:center;justify-content:center;
+        ">📍</button>
+      </section>
+
+      <!-- Garden list -->
+      <section id="section-list" class="app-section">
+        <div style="padding:0.75rem 1rem;background:var(--green-pale);border-bottom:1px solid var(--border)">
+          <strong id="garden-count-label" style="color:var(--text-mid);font-size:0.875rem"></strong>
+        </div>
+        <div id="garden-list-inner"></div>
+      </section>
+
+      <!-- Garden detail -->
+      <section id="section-garden" class="app-section"></section>
+
+      <!-- Info / facilities -->
+      <section id="section-info" class="app-section">
+        <div id="info-content"></div>
+      </section>
+
+    </div>
+
+    <!-- Bottom nav -->
+    <nav class="app-nav" id="app-nav">
+      <button class="app-nav-btn" data-section="welcome" onclick="navigate('welcome')">
+        <span class="nav-icon">🏠</span>
+        Home
+      </button>
+      <button class="app-nav-btn active" data-section="map" onclick="navigate('map')">
+        <span class="nav-icon">🗺️</span>
+        Map
+      </button>
+      <button class="app-nav-btn" data-section="list" onclick="navigate('list');updateGardenCount()">
+        <span class="nav-icon">📋</span>
+        Gardens
+      </button>
+      <button class="app-nav-btn" data-section="info" onclick="navigate('info')">
+        <span class="nav-icon">ℹ️</span>
+        Info
+      </button>
+    </nav>
+
+  </div>
+
+  <script>
+    // Update garden count label when navigating to list
+    function updateGardenCount() {
+      const count = window.eventData?.gardens?.length || 0;
+      const el = document.getElementById('garden-count-label');
+      if (el) el.textContent = `${count} garden${count !== 1 ? 's' : ''} open today`;
+    }
+  </script>
+
+</body>
+</html>

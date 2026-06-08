@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Open Gardens — Organiser Portal</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet-src.js" defer></script>
+  <script src="https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
+  <script src="https://unpkg.com/qrcode@1.5.3/build/qrcode.min.js" defer></script>
+  <script src="js/admin.js" defer></script>
+</head>
+<body class="admin-layout">
+
+  <header class="admin-header">
+    <div class="logo">
+      🌿 <span>Open Gardens</span>
+      <span class="subtitle">Organiser Portal</span>
+    </div>
+    <div style="display:flex;gap:0.5rem;align-items:center">
+      <button class="btn btn-sm btn-secondary" onclick="exportData()" title="Export data as JSON">⬇ Export</button>
+      <label class="btn btn-sm btn-secondary" title="Import data from JSON" style="margin:0">
+        ⬆ Import
+        <input type="file" accept=".json" onchange="importData(this)" style="display:none">
+      </label>
+    </div>
+  </header>
+
+  <main class="admin-main">
+
+    <!-- ===== Events List ===== -->
+    <section id="section-events" class="section active">
+      <div class="page-header">
+        <h1 class="page-title">Events</h1>
+        <button class="btn btn-primary" onclick="showSection('event-edit', null)">+ New Event</button>
+      </div>
+      <div id="events-list"></div>
+    </section>
+
+    <!-- ===== Event Edit ===== -->
+    <section id="section-event-edit" class="section">
+      <div class="page-header">
+        <button class="page-back" onclick="showSection('events')">← Back to events</button>
+        <h1 class="page-title" id="event-edit-title">New Event</h1>
+      </div>
+
+      <form id="event-form" onsubmit="event.preventDefault(); saveEventForm()">
+
+        <div class="form-section">
+          <div class="form-section-title">Event Details</div>
+
+          <div class="form-group">
+            <label for="ev-name">Event Name *</label>
+            <input type="text" name="name" id="ev-name" placeholder="e.g. Cheltenham Open Gardens 2026" required>
+          </div>
+
+          <div class="form-group">
+            <label for="ev-desc">Description</label>
+            <textarea name="description" id="ev-desc" rows="4" placeholder="Describe the event for visitors…"></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="ev-date">Date</label>
+              <input type="date" name="date" id="ev-date">
+            </div>
+            <div class="form-group">
+              <label for="ev-start">Start Time</label>
+              <input type="time" name="startTime" id="ev-start">
+            </div>
+            <div class="form-group">
+              <label for="ev-end">End Time</label>
+              <input type="time" name="endTime" id="ev-end">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="ev-location">Location (town/area)</label>
+            <input type="text" name="location" id="ev-location" placeholder="e.g. Cheltenham, Gloucestershire">
+          </div>
+
+          <div class="form-group">
+            <label for="ev-ticket">Ticket Information</label>
+            <input type="text" name="ticketInfo" id="ev-ticket" placeholder="e.g. £5 per adult, children free">
+          </div>
+
+          <div class="form-group">
+            <label for="ev-contact">Contact Details</label>
+            <textarea name="contactDetails" id="ev-contact" rows="2" placeholder="Any extra contact or on-the-day info…"></textarea>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title">Event Image</div>
+          <div class="form-group">
+            <label>Banner Image (optional)</label>
+            <input type="file" accept="image/*" onchange="handleEventImage(this)">
+            <div class="form-hint">Shown on the visitor app welcome screen.</div>
+          </div>
+          <img id="event-image-preview" style="max-width:100%;max-height:200px;border-radius:8px;margin-top:0.5rem;display:none" alt="">
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title">Organiser Information</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="org-name">Organiser Name</label>
+              <input type="text" name="organiser-name" id="org-name">
+            </div>
+            <div class="form-group">
+              <label for="org-phone">Phone</label>
+              <input type="tel" name="organiser-phone" id="org-phone">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="org-email">Email</label>
+              <input type="email" name="organiser-email" id="org-email">
+            </div>
+            <div class="form-group">
+              <label for="org-web">Website</label>
+              <input type="url" name="organiser-website" id="org-web" placeholder="https://…">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title">Map Centre</div>
+          <p style="font-size:0.875rem;color:var(--text-light);margin-bottom:1rem">Click the map to set the default centre point visitors will see when opening the app.</p>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="ev-lat">Centre Latitude</label>
+              <input type="number" name="centerLat" id="ev-lat" step="0.000001" placeholder="e.g. 51.900">
+            </div>
+            <div class="form-group">
+              <label for="ev-lng">Centre Longitude</label>
+              <input type="number" name="centerLng" id="ev-lng" step="0.000001" placeholder="e.g. -2.078">
+            </div>
+            <div class="form-group">
+              <label for="ev-zoom">Zoom (1–19)</label>
+              <input type="number" name="zoomLevel" id="ev-zoom" min="1" max="19" value="14">
+            </div>
+          </div>
+          <div id="event-center-map" class="map-container"></div>
+        </div>
+
+        <div style="display:flex;gap:0.75rem;justify-content:flex-end;margin-top:1rem">
+          <button type="button" class="btn btn-secondary" onclick="showSection('events')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Event</button>
+        </div>
+
+      </form>
+    </section>
+
+    <!-- ===== Event Detail ===== -->
+    <section id="section-event-detail" class="section">
+      <div class="page-header">
+        <button class="page-back" onclick="showSection('events')">← Events</button>
+        <div>
+          <h1 class="page-title" id="event-detail-name"></h1>
+          <div style="color:var(--text-light);font-size:0.875rem" id="event-detail-date"></div>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="showSection('event-edit', currentEventId)">Edit Event</button>
+      </div>
+
+      <div class="stats-bar" id="event-stats"></div>
+
+      <div class="tab-bar">
+        <button class="tab active" data-tab="gardens" onclick="showTab('gardens')">🌳 Gardens</button>
+        <button class="tab" data-tab="facilities" onclick="showTab('facilities')">🗺️ Facilities</button>
+        <button class="tab" data-tab="map" onclick="showTab('map')">📍 Map</button>
+        <button class="tab" data-tab="qr" onclick="showTab('qr')">QR Code</button>
+        <button class="tab" data-tab="pdf" onclick="showTab('pdf')">PDF</button>
+      </div>
+
+      <div id="tab-gardens" class="tab-panel active"></div>
+      <div id="tab-facilities" class="tab-panel"></div>
+      <div id="tab-map" class="tab-panel"></div>
+      <div id="tab-qr" class="tab-panel"></div>
+      <div id="tab-pdf" class="tab-panel"></div>
+    </section>
+
+    <!-- ===== Garden Edit ===== -->
+    <section id="section-garden-edit" class="section">
+      <div class="page-header">
+        <button class="page-back" onclick="showSection('event-detail', currentEventId)">← Back</button>
+        <h1 class="page-title" id="garden-edit-title">Add Garden</h1>
+      </div>
+
+      <form id="garden-form" onsubmit="event.preventDefault(); saveGardenForm()">
+
+        <div class="form-section">
+          <div class="form-section-title">Garden Details</div>
+
+          <div class="form-group">
+            <label>Garden Name *</label>
+            <input type="text" name="g-name" placeholder="e.g. The Old Rectory Garden" required>
+          </div>
+
+          <div class="form-group">
+            <label>Description</label>
+            <textarea name="g-description" rows="4" placeholder="Describe the garden for visitors…"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Garden Owner(s)</label>
+            <input type="text" name="g-owners" placeholder="e.g. Mr & Mrs Smith">
+          </div>
+
+          <div class="form-group">
+            <label>Address</label>
+            <input type="text" name="g-address" placeholder="e.g. 12 Church Lane, Cheltenham GL52 3AB">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Opening Times</label>
+              <input type="text" name="g-openTimes" placeholder="e.g. 10:00 – 16:30">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Notes for Visitors</label>
+            <textarea name="g-notes" rows="2" placeholder="Parking, access, dogs, plant sales…"></textarea>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title">Features / Attributes</div>
+          <p class="form-hint" style="margin-bottom:0.75rem">Tags help visitors filter gardens by what they're interested in.</p>
+          <div style="display:flex;gap:0.5rem;margin-bottom:0.5rem">
+            <input type="text" id="attr-input" placeholder="e.g. roses, pond, kitchen garden" style="flex:1"
+              onkeydown="if(event.key==='Enter'){event.preventDefault();addAttrTag()}">
+            <button type="button" class="btn btn-secondary" onclick="addAttrTag()">Add</button>
+          </div>
+          <div class="tags" id="attr-tags"></div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title">Photos</div>
+          <label class="btn btn-secondary" style="display:inline-flex;cursor:pointer">
+            + Add Photos
+            <input type="file" accept="image/*" multiple onchange="handlePhotoUpload(this)" style="display:none">
+          </label>
+          <div class="form-hint">Photos are stored with the garden data. Use compressed images for best performance.</div>
+          <div class="photo-grid" id="photo-grid" style="margin-top:0.75rem" data-photos="[]"></div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title">Location on Map</div>
+          <p style="font-size:0.875rem;color:var(--text-light);margin-bottom:0.75rem">Click the map to pin the garden's location. You can drag the marker to adjust.</p>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Latitude</label>
+              <input type="number" name="g-lat" step="0.000001" placeholder="e.g. 51.901234">
+            </div>
+            <div class="form-group">
+              <label>Longitude</label>
+              <input type="number" name="g-lng" step="0.000001" placeholder="e.g. -2.078234">
+            </div>
+          </div>
+          <div id="garden-map" class="map-container"></div>
+        </div>
+
+        <div style="display:flex;gap:0.75rem;justify-content:flex-end;margin-top:1rem">
+          <button type="button" class="btn btn-secondary" onclick="showSection('event-detail', currentEventId); showTab('gardens')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Garden</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ===== Facility Edit ===== -->
+    <section id="section-facility-edit" class="section">
+      <div class="page-header">
+        <button class="page-back" onclick="showSection('event-detail', currentEventId)">← Back</button>
+        <h1 class="page-title" id="facility-edit-title">Add Facility</h1>
+      </div>
+
+      <form id="facility-form" onsubmit="event.preventDefault(); saveFacilityForm()">
+
+        <div class="form-section">
+          <div class="form-section-title">Facility Details</div>
+
+          <div class="form-group">
+            <label>Type</label>
+            <select name="fac-type">
+              <option value="toilet">🚻 Toilets</option>
+              <option value="parking">🅿️ Car Parking</option>
+              <option value="teas">☕ Teas &amp; Cakes</option>
+              <option value="tickets">🎫 Ticket Sales</option>
+              <option value="other">📍 Other</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Name / Label (optional)</label>
+            <input type="text" name="fac-name" placeholder="e.g. Free Parking — Recreation Ground">
+          </div>
+
+          <div class="form-group">
+            <label>Description</label>
+            <textarea name="fac-description" rows="2" placeholder="Any extra details for visitors…"></textarea>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title">Location on Map</div>
+          <p style="font-size:0.875rem;color:var(--text-light);margin-bottom:0.75rem">Click the map to place this facility. You can drag the marker to adjust.</p>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Latitude</label>
+              <input type="number" name="fac-lat" step="0.000001">
+            </div>
+            <div class="form-group">
+              <label>Longitude</label>
+              <input type="number" name="fac-lng" step="0.000001">
+            </div>
+          </div>
+          <div id="facility-map" class="map-container"></div>
+        </div>
+
+        <div style="display:flex;gap:0.75rem;justify-content:flex-end;margin-top:1rem">
+          <button type="button" class="btn btn-secondary" onclick="showSection('event-detail', currentEventId); showTab('facilities')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Facility</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ===== Help ===== -->
+    <section id="section-help" class="section">
+      <div class="page-header">
+        <h1 class="page-title">Help &amp; Setup Guide</h1>
+      </div>
+      <div class="form-section">
+        <div class="form-section-title">Getting Started</div>
+        <ol style="padding-left:1.25rem;line-height:2;color:var(--text-mid)">
+          <li>Click <strong>+ New Event</strong> to create your event with date, location and organiser details.</li>
+          <li>In the event, add each <strong>Garden</strong> with description, owners, photos and map location.</li>
+          <li>Add <strong>Facilities</strong> such as toilets, parking, tea rooms and ticket sale points.</li>
+          <li>Use the <strong>Map tab</strong> to preview how everything looks on the map.</li>
+          <li>Use the <strong>QR Code tab</strong> to generate a QR code for printing on posters and leaflets.</li>
+          <li>Use the <strong>PDF tab</strong> to generate a printable brochure for visitors.</li>
+        </ol>
+      </div>
+      <div class="form-section">
+        <div class="form-section-title">Publishing to GitHub Pages</div>
+        <p style="color:var(--text-mid);margin-bottom:0.75rem">The visitor app is hosted at <code>antonjung.github.io/opengardens/app.html</code>.</p>
+        <ol style="padding-left:1.25rem;line-height:2;color:var(--text-mid)">
+          <li>Click <strong>Export</strong> (top right) to download <code>events.json</code>.</li>
+          <li>Place the file in the <code>data/</code> folder of this repository.</li>
+          <li>Commit and push to GitHub — the visitor app will update automatically.</li>
+          <li>The QR code points to the correct URL. Print it for your event posters.</li>
+        </ol>
+        <div class="alert alert-info" style="margin-top:1rem">
+          All data entered here is saved in your browser's local storage. Export regularly to keep a backup and to publish updates.
+        </div>
+      </div>
+      <div class="form-section">
+        <div class="form-section-title">Version</div>
+        <p style="color:var(--text-light)">Open Gardens v1.0.0</p>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="toast-container"></div>
+
+</body>
+</html>

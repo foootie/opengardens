@@ -1,0 +1,103 @@
+{
+  "version": "1.0.0",
+  "events": [
+    {
+      "id": "demo2026",
+      "name": "Cheltenham Open Gardens 2026",
+      "description": "A wonderful annual event opening beautiful private gardens to the public. Stroll through some of Cheltenham's finest hidden green spaces and enjoy the stunning variety of planting and garden design.",
+      "date": "2026-09-19",
+      "startTime": "10:00",
+      "endTime": "17:00",
+      "location": "Cheltenham, Gloucestershire",
+      "centerLat": 51.8994,
+      "centerLng": -2.0783,
+      "zoomLevel": 14,
+      "organiser": {
+        "name": "Cheltenham Open Gardens Society",
+        "email": "info@cheltenhamgardens.example",
+        "phone": "01242 000000",
+        "website": "https://cheltenhamgardens.example"
+      },
+      "ticketInfo": "£5 per adult (children free) — tickets available at the gate or in advance from the society.",
+      "contactDetails": "For any queries on the day, please call the event line on 01242 000000.",
+      "image": null,
+      "gardens": [
+        {
+          "id": "g001",
+          "name": "The Old Rectory Garden",
+          "description": "A beautifully maintained one-acre garden surrounding the 18th century rectory. Features formal herbaceous borders, a productive kitchen garden, an apple orchard, and a tranquil pond with waterside planting.",
+          "address": "12 Church Lane, Cheltenham GL52 3AB",
+          "lat": 51.9012,
+          "lng": -2.0751,
+          "owners": "Mr & Mrs Hargreaves",
+          "attributes": ["herbaceous borders", "kitchen garden", "pond", "orchard", "formal design"],
+          "photos": [],
+          "openTimes": "10:00 – 17:00",
+          "notes": "Teas and homemade cakes available in the garden. Please use the side gate entrance."
+        },
+        {
+          "id": "g002",
+          "name": "Rosewood Cottage",
+          "description": "A charming cottage garden crammed with old-fashioned roses, cottage perennials and climbers. The garden wraps around the 19th century cottage and includes a cutting garden and greenhouse.",
+          "address": "45 Promenade Road, Cheltenham GL50 1NW",
+          "lat": 51.8978,
+          "lng": -2.0812,
+          "owners": "Jane & Thomas Whitmore",
+          "attributes": ["roses", "cottage style", "greenhouse", "cutting garden"],
+          "photos": [],
+          "openTimes": "10:00 – 16:30",
+          "notes": "Dogs on leads welcome."
+        },
+        {
+          "id": "g003",
+          "name": "Ferndale",
+          "description": "A plantsman's garden developed over 30 years with extensive collections of ferns, hostas and shade-loving plants. The lower terrace features a Japanese-inspired dry garden with gravel and specimen maples.",
+          "address": "7 Montpellier Grove, Cheltenham GL50 2XB",
+          "lat": 51.8956,
+          "lng": -2.0765,
+          "owners": "Dr Robert Kinsey",
+          "attributes": ["ferns", "hostas", "Japanese style", "shade planting", "maples"],
+          "photos": [],
+          "openTimes": "10:00 – 17:00",
+          "notes": "Narrow paths — not suitable for pushchairs. Plant sales available."
+        }
+      ],
+      "facilities": [
+        {
+          "id": "f001",
+          "type": "parking",
+          "name": "Free Parking — Recreation Ground",
+          "description": "Free parking available in the Recreation Ground car park, 5 minutes walk from the town centre.",
+          "lat": 51.9035,
+          "lng": -2.0792
+        },
+        {
+          "id": "f002",
+          "type": "toilet",
+          "name": "Public Toilets — Promenade",
+          "description": "Public toilets on the Promenade, including disabled access.",
+          "lat": 51.8990,
+          "lng": -2.0775
+        },
+        {
+          "id": "f003",
+          "type": "teas",
+          "name": "Garden Tea Room — Old Rectory",
+          "description": "Homemade cakes, scones, tea and coffee served in the garden. Proceeds to local charity.",
+          "lat": 51.9012,
+          "lng": -2.0751
+        },
+        {
+          "id": "f004",
+          "type": "tickets",
+          "name": "Ticket Sales — Town Hall",
+          "description": "Advance tickets available from the Town Hall. £5 adults, children free.",
+          "lat": 51.8998,
+          "lng": -2.0800
+        }
+      ],
+      "createdAt": "2026-06-08T12:00:00.000Z",
+      "updatedAt": "2026-06-08T12:00:00.000Z"
+    }
+  ]
+}
